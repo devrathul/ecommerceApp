@@ -428,3 +428,60 @@ requirements.
 -   The assignment does not provide exact RapidMiner setup instructions
     or API endpoint definitions. These need to be planned and
     implemented as part of the project.
+
+------------------------------------------------------------------------
+
+## 11. Implemented Server API
+
+The Express API is in `server/`. Start MongoDB, copy
+`server/.env.example` to `server/.env`, set `MONGO_URI` and a private
+random `JWT_SECRET`, then run:
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
+The API listens on port `5000` by default. `CLIENT_ORIGIN` accepts a
+comma-separated list of allowed browser origins. `GET /api/health`
+checks that the HTTP server is available.
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/register` | Public | Create a user account |
+| POST | `/api/auth/login` | Public | Verify credentials and return a JWT |
+| GET | `/api/auth/me` | User | Get the authenticated user |
+| GET/PATCH/DELETE | `/api/users/me` | User | Read, update, or delete own profile |
+| GET | `/api/products` | Public | List active products |
+| GET | `/api/products/:id` | Public | Get an active product |
+| POST | `/api/products` | Admin | Create a product |
+| PATCH/DELETE | `/api/products/:id` | Admin | Update/archive a product |
+| GET/POST | `/api/orders` | User | List own orders / place an order |
+| GET/DELETE | `/api/orders/:id` | Owner or admin | View an order / cancel a pending order; admins may remove pending or cancelled orders |
+| PATCH | `/api/orders/:id/status` | Admin | Update order status |
+| GET | `/api/analytics/recommendations` | Public | Get category/popularity-based catalog recommendations |
+| POST | `/api/contact` | Public | Validate and save a contact message |
+
+Product listing supports `search`, `category`, `minPrice`, `maxPrice`,
+`sort` (`newest`, `price_asc`, `price_desc`, `name_asc`, `popular`),
+`page`, and `limit` query parameters. Send protected requests with
+`Authorization: Bearer <token>`. Product and order request validation,
+password hashing, role checks, ownership checks, inventory reservation,
+and centralized JSON error responses are handled by the server.
+
+An order request accepts `items: [{ "productId": "<id>", "quantity": 1 }]`
+and a `shippingAddress` with `name`, `phone`, `street`, `city`,
+`postalCode`, and `country` (optional `state`). Prices and totals are
+looked up and calculated from the database.
+
+New accounts always receive the `user` role. Promote a trusted account
+to `admin` directly in MongoDB; never accept a role from the public
+registration endpoint. Product and order prices are computed by the
+server, not accepted from the client. Payment currently supports cash
+on delivery only; no payment processor is connected.
+
+The recommendation endpoint currently provides catalog-based suggestions
+sorted by recorded sales and recency. The README does not define a
+RapidMiner service URL, authentication method, or request/response
+contract, so a live RapidMiner connector cannot be configured yet.
