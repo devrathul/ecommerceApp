@@ -30,7 +30,7 @@ const productSlice = createSlice({
       .addCase(fetchProducts.fulfilled, (state, action) => {
         if (!Array.isArray(action.payload?.products)) {
           state.listStatus = 'failed'
-          state.error = 'Products API returned an unexpected response. Check VITE_API_BASE_URL and the backend deployment.'
+          state.error = 'Products API returned an unexpected response. Check API_BASE_URL and the backend deployment.'
           return
         }
 

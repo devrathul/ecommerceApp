@@ -7,7 +7,7 @@ export const fetchProducts = createAsyncThunk(
     try {
       const { data } = await api.get('/products', { params })
       if (!Array.isArray(data?.products) || !data.pagination) {
-        throw new Error('Products API returned an unexpected response. Check VITE_API_BASE_URL and the backend deployment.')
+        throw new Error('Products API returned an unexpected response. Check API_BASE_URL and the backend deployment.')
       }
       return data
     } catch (error) {
@@ -22,7 +22,7 @@ export const fetchProductById = createAsyncThunk(
     try {
       const { data } = await api.get(`/products/${id}`)
       if (!data?.product || typeof data.product !== 'object') {
-        throw new Error('Product API returned an unexpected response. Check VITE_API_BASE_URL and the backend deployment.')
+        throw new Error('Product API returned an unexpected response. Check API_BASE_URL and the backend deployment.')
       }
       return data.product
     } catch (error) {
@@ -37,7 +37,7 @@ export const fetchRecommendations = createAsyncThunk(
     try {
       const { data } = await api.get('/analytics/recommendations', { params })
       if (!Array.isArray(data?.recommendations)) {
-        throw new Error('Recommendations API returned an unexpected response. Check VITE_API_BASE_URL and the backend deployment.')
+        throw new Error('Recommendations API returned an unexpected response. Check API_BASE_URL and the backend deployment.')
       }
       return data.recommendations
     } catch (error) {

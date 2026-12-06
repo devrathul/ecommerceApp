@@ -7,7 +7,7 @@ export const fetchOrders = createAsyncThunk(
     try {
       const { data } = await api.get('/orders')
       if (!Array.isArray(data?.orders)) {
-        throw new Error('Orders API returned an unexpected response. Check VITE_API_BASE_URL and the backend deployment.')
+        throw new Error('Orders API returned an unexpected response. Check API_BASE_URL and the backend deployment.')
       }
       return data.orders
     } catch (error) {

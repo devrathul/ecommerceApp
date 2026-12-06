@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: import.meta.env.API_BASE_URL || '/api',
 })
 
 api.interceptors.request.use((config) => {
@@ -17,7 +17,7 @@ api.interceptors.response.use(
       /^\s*(<!doctype html|<html)/i.test(response.data)
     ) {
       return Promise.reject(new Error(
-        'The API returned an HTML page. Set VITE_API_BASE_URL to the deployed backend URL ending in /api, then redeploy the client.',
+        'The API returned an HTML page. Set API_BASE_URL to the deployed backend URL ending in /api, then redeploy the client.',
       ))
     }
     return response

@@ -16,7 +16,7 @@ export const loginUser = createAsyncThunk(
     try {
       const { data } = await api.post('/auth/login', credentials)
       if (!data?.token || !data?.user) {
-        throw new Error('Login API returned an unexpected response. Check VITE_API_BASE_URL and the backend deployment.')
+        throw new Error('Login API returned an unexpected response. Check API_BASE_URL and the backend deployment.')
       }
       saveSession(data.token, data.user)
       return data
@@ -44,7 +44,7 @@ export const fetchCurrentUser = createAsyncThunk(
     try {
       const { data } = await api.get('/auth/me')
       if (!data?.user) {
-        throw new Error('Authentication API returned an unexpected response. Check VITE_API_BASE_URL and the backend deployment.')
+        throw new Error('Authentication API returned an unexpected response. Check API_BASE_URL and the backend deployment.')
       }
       try {
         window.localStorage.setItem('northstar_user', JSON.stringify(data.user))

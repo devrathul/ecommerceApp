@@ -491,7 +491,7 @@ contract, so a live RapidMiner connector cannot be configured yet.
 ## 12. Implemented Client
 
 The React client is in `client/`. Copy `client/.env.example` to
-`client/.env`, optionally set `VITE_API_BASE_URL` and `VITE_CURRENCY`,
+`client/.env`, optionally set `API_BASE_URL` and `CURRENCY`,
 then start the Vite development server:
 
 ```bash
