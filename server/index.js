@@ -12,7 +12,9 @@ const contactRoutes = require("./routes/contactRoutes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
-const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+const allowedOrigins = (
+    `${process.env.CLIENT_ORIGIN || "http://localhost:5173"},https://ecommerce-app-gyx1.vercel.app`
+)
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
@@ -37,6 +39,9 @@ app.use((req, res, next) => {
 app.get("/", (req, res) => {
     res.json({ message: "Welcome to the Northstar Trends API" });
 });
+app.get("/api/health", (req, res) => {
+    res.json({ status: "ok" });
+});
 
 const ensureDatabaseConnection = async (req, res, next) => {
     try {
@@ -48,9 +53,6 @@ const ensureDatabaseConnection = async (req, res, next) => {
 };
 
 app.use("/api", ensureDatabaseConnection);
-app.get("/api/health", (req, res) => {
-    res.json({ status: "ok" });
-});
 app.use("/api/auth", authenticationRoutes);
 app.use("/api/users", userProfileRoutes);
 app.use("/api/products", productRoutes);
