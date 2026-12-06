@@ -485,3 +485,31 @@ The recommendation endpoint currently provides catalog-based suggestions
 sorted by recorded sales and recency. The README does not define a
 RapidMiner service URL, authentication method, or request/response
 contract, so a live RapidMiner connector cannot be configured yet.
+
+------------------------------------------------------------------------
+
+## 12. Implemented Client
+
+The React client is in `client/`. Copy `client/.env.example` to
+`client/.env`, optionally set `VITE_API_BASE_URL` and `VITE_CURRENCY`,
+then start the Vite development server:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The client uses React Router, Axios, and Redux Toolkit. It provides
+catalog search/filter/sort, product details and recommendations, a
+locally persisted cart, cash-on-delivery checkout, login/registration,
+protected profile and order pages, contact submissions, and an
+administrator product/order management view. Register a user and promote
+the account to `admin` in MongoDB to access administrator controls.
+Authentication tokens and the cart are stored in browser local storage;
+use HTTPS in production and do not store payment credentials here.
+During development, Vite proxies `/api` requests to
+`http://localhost:5000`; set `API_PROXY_TARGET` if the server runs at a
+different address. For a separately hosted API, set
+`VITE_API_BASE_URL` to its `/api` URL and allow the deployed client origin
+through the server’s `CLIENT_ORIGIN`.
