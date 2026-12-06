@@ -445,7 +445,7 @@ npm run dev
 
 The API listens on port `5000` by default. `CLIENT_ORIGIN` accepts a
 comma-separated list of allowed browser origins. `GET /api/health`
-checks that the HTTP server is available.
+checks that MongoDB is connected and the API is ready.
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
@@ -520,3 +520,7 @@ environment, then redeploy the client. Vite embeds this value at build
 time; setting it only on the backend or after a deployment will not
 change the already-built frontend. Set the backend's `CLIENT_ORIGIN` to
 the exact client origin (for example, `https://your-store.vercel.app`).
+Set `MONGO_URI` and `JWT_SECRET` in the backend Vercel project's
+Environment Variables as well; `.env` files on your local machine are
+not deployed. The serverless handler connects to MongoDB on API requests
+and reuses the connection across warm invocations.

@@ -38,6 +38,16 @@ app.get("/", (req, res) => {
     res.json({ message: "Welcome to the Northstar Trends API" });
 });
 
+const ensureDatabaseConnection = async (req, res, next) => {
+    try {
+        await connectDB();
+        return next();
+    } catch (error) {
+        return next(error);
+    }
+};
+
+app.use("/api", ensureDatabaseConnection);
 app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });
