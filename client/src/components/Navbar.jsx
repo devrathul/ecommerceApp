@@ -36,7 +36,7 @@ const Navbar = () => {
           <span className="menu-glyph">{menuOpen ? '×' : '☰'}</span>
         </button>
         <Link className="brand" to="/" onClick={closeMenu}>
-          <span className="brand-mark">NT</span>
+          <span className="brand-mark">N&T</span>
           <span>northstar<span className="brand-period">Trends</span></span>
         </Link>
 
