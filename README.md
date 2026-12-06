@@ -433,9 +433,8 @@ requirements.
 
 ## 11. Implemented Server API
 
-The Express API is in `server/`. Start MongoDB, copy
-`server/.env.example` to `server/.env`, set `MONGO_URI` and a private
-random `JWT_SECRET`, then run:
+The Express API is in `server/`. Create a `server/.env` file and set
+`MONGO_URI`, `JWT_SECRET`, and `CLIENT_ORIGIN`, then run:
 
 ```bash
 cd server
@@ -443,9 +442,19 @@ npm install
 npm run dev
 ```
 
+Example local environment values:
+
+```env
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
+JWT_SECRET=<long-random-secret>
+JWT_EXPIRES_IN=1d
+CLIENT_ORIGIN=http://localhost:5173
+```
+
 The API listens on port `5000` by default. `CLIENT_ORIGIN` accepts a
 comma-separated list of allowed browser origins. `GET /api/health`
-checks that MongoDB is connected and the API is ready.
+returns the API status. Database-backed requests connect through Mongoose
+using `MONGO_URI`.
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
@@ -490,9 +499,14 @@ contract, so a live RapidMiner connector cannot be configured yet.
 
 ## 12. Implemented Client
 
-The React client is in `client/`. Copy `client/.env.example` to
-`client/.env`, optionally set `API_BASE_URL` and `CURRENCY`,
-then start the Vite development server:
+The React client is in `client/`. Create `client/.env` from the following
+values and then start the Vite development server:
+
+```env
+API_BASE_URL=http://localhost:5000/api
+CURRENCY=USD
+API_PROXY_TARGET=http://localhost:5000
+```
 
 ```bash
 cd client
@@ -504,8 +518,7 @@ The client uses React Router, Axios, and Redux Toolkit. It provides
 catalog search/filter/sort, product details and recommendations, a
 locally persisted cart, cash-on-delivery checkout, login/registration,
 protected profile and order pages, contact submissions, and an
-administrator product/order management view. Register a user and promote
-the account to `admin` in MongoDB to access administrator controls.
+administrator product/order management view.
 Authentication tokens and the cart are stored in browser local storage;
 use HTTPS in production and do not store payment credentials here.
 During development, Vite proxies `/api` requests to
@@ -514,13 +527,46 @@ different address. For a separately hosted API, set
 `VITE_API_BASE_URL` to its `/api` URL and allow the deployed client origin
 through the server’s `CLIENT_ORIGIN`.
 
-For Vercel, add `VITE_API_BASE_URL=https://<your-backend-domain>/api` in
-the client project's Environment Variables for the Production
-environment, then redeploy the client. Vite embeds this value at build
-time; setting it only on the backend or after a deployment will not
-change the already-built frontend. Set the backend's `CLIENT_ORIGIN` to
-the exact client origin (for example, `https://your-store.vercel.app`).
-Set `MONGO_URI` and `JWT_SECRET` in the backend Vercel project's
-Environment Variables as well; `.env` files on your local machine are
-not deployed. The serverless handler connects to MongoDB on API requests
-and reuses the connection across warm invocations.
+For Vercel, the frontend and backend are deployed separately:
+
+- Frontend: `https://ecommerce-app-gyx1.vercel.app`
+- Backend: `https://ecommerce-app-phi-rosy.vercel.app`
+
+The frontend `client/vercel.json` rewrites `/api/*` requests to the
+backend domain. Set the backend `CLIENT_ORIGIN` to the exact frontend
+origin:
+
+```env
+CLIENT_ORIGIN=https://ecommerce-app-gyx1.vercel.app
+MONGO_URI=<MongoDB Atlas connection string>
+JWT_SECRET=<long-random-secret>
+JWT_EXPIRES_IN=1d
+```
+
+Set `MONGO_URI`, `JWT_SECRET`, and `CLIENT_ORIGIN` in the backend
+Vercel project's Environment Variables. Set `VITE_API_BASE_URL` only if
+the Axios configuration is updated to use a `VITE_` variable; otherwise
+the `/api` rewrite is the supported deployment configuration. MongoDB
+Atlas must allow Vercel connections, normally by adding `0.0.0.0/0` under
+Network Access. Redeploy after changing environment variables.
+
+## 13. Testing Credentials
+
+Use the following credentials for administrator testing:
+
+- Email: `admin@gmail.com`
+- Password: `admin@1234`
+
+The account must exist in MongoDB with `role: "admin"`. Register it or
+update a trusted account directly in MongoDB:
+
+```javascript
+db.users.updateOne(
+  { email: "admin@gmail.com" },
+  { $set: { role: "admin" } }
+)
+```
+
+For public demonstration/testing only, do not use these credentials as
+real production administrator credentials. Change the password and
+rotate JWT secrets after testing.
