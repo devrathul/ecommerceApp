@@ -34,6 +34,10 @@ app.use((req, res, next) => {
     next();
 });
 
+app.get("/", (req, res) => {
+    res.json({ message: "Welcome to the Northstar Trends API" });
+});
+
 app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });
