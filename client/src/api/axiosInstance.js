@@ -11,7 +11,17 @@ api.interceptors.request.use((config) => {
 })
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (
+      typeof response.data === 'string' &&
+      /^\s*(<!doctype html|<html)/i.test(response.data)
+    ) {
+      return Promise.reject(new Error(
+        'The API returned an HTML page. Set VITE_API_BASE_URL to the deployed backend URL ending in /api, then redeploy the client.',
+      ))
+    }
+    return response
+  },
   (error) => {
     const requestUrl = error.config?.url || ''
     if (

@@ -28,13 +28,19 @@ const productSlice = createSlice({
         state.error = null
       })
       .addCase(fetchProducts.fulfilled, (state, action) => {
+        if (!Array.isArray(action.payload?.products)) {
+          state.listStatus = 'failed'
+          state.error = 'Products API returned an unexpected response. Check VITE_API_BASE_URL and the backend deployment.'
+          return
+        }
+
         state.listStatus = 'succeeded'
         state.items = action.payload.products
         state.categories = [...new Set([
-          ...state.categories,
+          ...(Array.isArray(state.categories) ? state.categories : []),
           ...action.payload.products.map((product) => product.category).filter(Boolean),
         ])].sort()
-        state.pagination = action.payload.pagination
+        state.pagination = action.payload.pagination || state.pagination
       })
       .addCase(fetchProducts.rejected, (state, action) => {
         state.listStatus = 'failed'

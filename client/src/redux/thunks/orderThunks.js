@@ -6,6 +6,9 @@ export const fetchOrders = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const { data } = await api.get('/orders')
+      if (!Array.isArray(data?.orders)) {
+        throw new Error('Orders API returned an unexpected response. Check VITE_API_BASE_URL and the backend deployment.')
+      }
       return data.orders
     } catch (error) {
       return rejectWithValue(getErrorMessage(error, 'Could not load your orders.'))
@@ -18,6 +21,9 @@ export const createOrder = createAsyncThunk(
   async (orderDetails, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/orders', orderDetails)
+      if (!data?.order || typeof data.order !== 'object') {
+        throw new Error('Orders API returned an unexpected response.')
+      }
       return data.order
     } catch (error) {
       return rejectWithValue(getErrorMessage(error, 'Could not place your order.'))

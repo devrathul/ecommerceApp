@@ -513,3 +513,10 @@ During development, Vite proxies `/api` requests to
 different address. For a separately hosted API, set
 `VITE_API_BASE_URL` to its `/api` URL and allow the deployed client origin
 through the server’s `CLIENT_ORIGIN`.
+
+For Vercel, add `VITE_API_BASE_URL=https://<your-backend-domain>/api` in
+the client project's Environment Variables for the Production
+environment, then redeploy the client. Vite embeds this value at build
+time; setting it only on the backend or after a deployment will not
+change the already-built frontend. Set the backend's `CLIENT_ORIGIN` to
+the exact client origin (for example, `https://your-store.vercel.app`).
